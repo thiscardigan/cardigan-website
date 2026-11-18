@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Cardigan</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+  <header class="header" id="header">
+    <div class="nav-bg" id="navBg"></div>
+    <a href="#work" class="button" id="button"><img src="assets/button.svg" alt=""></a>
+    <nav class="nav" id="nav">
+      <button class="nav-toggle" id="navToggle" type="button" aria-label="Menu" aria-expanded="false"
+        aria-controls="navLinks"><span></span><span></span><span></span></button>
+      <div class="nav-links" id="navLinks">
+        <a href="#work">Work</a>
+        <a href="#about">About</a>
+        <a href="#contact">Contact</a>
+      </div>
+    </nav>
+    <a href="#" class="logo" id="logo">
+      <img src="assets/Cardigan.svg" alt="Cardigan">
+      <img src="assets/Cardigan-brown.svg" alt="" class="brown">
+      <span class="tagline" id="tagline">It's Always<br> Sweater Weather</span>
+    </a>
+  </header>
+
+  <div class="hero" id="hero">
+    <div class="hero-blend" id="heroBlend"></div>
+  </div>
+
+  <section class="work" id="work">
+    <img src="assets/Home Page.png" alt="Home">
+  </section>
+
+  <footer class="footer" id="contact">
+    <h2 class="footer-tagline">Proudly Based<br>in Brooklyn (&amp; Beyond)</h2>
+
+    <div class="footer-top">
+      <div class="footer-contacts">
+        <div>
+          <span class="footer-label">New Business?</span>
+          <a href="mailto:hello@thiscardigan.com">hello@thiscardigan.com</a>
+        </div>
+        <div>
+          <span class="footer-label">Classic Landline</span>
+          <a href="tel:+17183040737">(718) 304-0737</a>
+        </div>
+        <div>
+          <span class="footer-label">Jobs & Internships</span>
+          <a href="mailto:jobs@thiscardigan.com">jobs@thiscardigan.com</a>
+        </div>
+      </div>
+      <div class="footer-social">
+        <a href="#">Instagram <span>↗</span></a>
+        <a href="#">Linkedin <span>↗</span></a>
+      </div>
+    </div>
+
+    <img class="footer-logo" src="assets/Cardigan.svg" alt="Cardigan">
+    <small class="footer-copyright">&copy; 2026 Cardigan</small>
+
+    <form class="newsletter" onsubmit="event.preventDefault()">
+      <label class="footer-label" for="email">Newsletter Signup</label>
+      <div class="newsletter-field">
+        <input id="email" type="email" placeholder="Your Email">
+        <button type="submit" aria-label="Subscribe">→</button>
+      </div>
+    </form>
+  </footer>
+
+  <script>
+    const hero = document.getElementById('hero');
+    const heroBlend = document.getElementById('heroBlend');
+    const header = document.getElementById('header');
+    const navBg = document.getElementById('navBg');
+    const button = document.getElementById('button');
+    const nav = document.getElementById('nav');
+    const navToggle = document.getElementById('navToggle');
+    const logo = document.getElementById('logo');
+    const tagline = document.getElementById('tagline');
+    const work = document.getElementById('work');
+
+    const LAYOUTS = {
+      desktop: {
+        navHeight: 102,
+        navCenter: 51,
+        logoHeight: 43,
+      },
+      mobile: {
+        navHeight: 72,
+        navCenter: 36,
+        logoHeight: 26,
+      },
+    };
+    const mobileQuery = window.matchMedia('(max-width: 600px)');
+    const LOGO_LETTER_CENTER = 74 / 181;
+
+    const clamp01 = (t) => Math.min(1, Math.max(0, t));
+    const ease = (t) => t * t * (3 - 2 * t);
+
+    // Scroll animation
+    function update() {
+      const { navHeight, navCenter, logoHeight } =
+        mobileQuery.matches ? LAYOUTS.mobile : LAYOUTS.desktop;
+      const y = window.scrollY;
+      const end = hero.offsetHeight - navHeight;
+
+      const p = ease(clamp01(y / end));
+      document.documentElement.style.setProperty('--p', p);
+      heroBlend.style.height = 36 * (1 - p * p) + 'vh';
+      navBg.style.opacity = ease(clamp01((y - end * 0.7) / (end * 0.3)));
+
+      tagline.style.opacity = 1 - ease(clamp01(y / (end * 0.25)));
+
+      const b = ease(clamp01(y / (end * 0.6)));
+      const x = (window.innerWidth - button.offsetLeft + 10) * b;
+      button.style.transform = `translateX(${x}px) rotate(${x / (button.offsetWidth / 2)}rad)`;
+
+      const n = ease(clamp01((y - end * 0.6) / (end * 0.4)));
+      nav.style.opacity = n;
+      nav.style.visibility = n > 0 ? 'visible' : 'hidden';
+      if (n === 0) setMenuOpen(false);
+      nav.style.transform = `translateY(calc(-50% + ${12 * (1 - n)}px))`;
+
+      const l = ease(clamp01((y - end * 0.1) / (end * 0.9)));
+      const scale = 1 - (1 - logoHeight / logo.offsetHeight) * l;
+      const targetTop = navCenter - logoHeight * LOGO_LETTER_CENTER;
+      logo.style.transform = `translateY(${(targetTop - logo.offsetTop) * l}px) scale(${scale})`;
+
+      const stop = work.offsetTop + work.offsetHeight * 0.9 - navHeight;
+      header.style.position = y >= stop ? 'absolute' : '';
+      header.style.top = y >= stop ? stop + 'px' : '';
+    }
+
+    // Mobile hamburger menu
+    function setMenuOpen(open) {
+      nav.classList.toggle('open', open);
+      navToggle.setAttribute('aria-expanded', open);
+    }
+    navToggle.addEventListener('click', () => setMenuOpen(!nav.classList.contains('open')));
+    nav.querySelectorAll('.nav-links a').forEach((a) =>
+      a.addEventListener('click', () => setMenuOpen(false)));
+    mobileQuery.addEventListener('change', () => setMenuOpen(false));
+
+    // Button click scrolls to the work section
+    const JUMP_DURATION = 1200;
+    let jumpFrame;
+    button.addEventListener('click', (e) => {
+      e.preventDefault();
+      const { navHeight } = mobileQuery.matches ? LAYOUTS.mobile : LAYOUTS.desktop;
+      const from = window.scrollY;
+      const to = hero.offsetHeight - navHeight;
+      const start = performance.now();
+      cancelAnimationFrame(jumpFrame);
+      const step = (now) => {
+        const t = ease(clamp01((now - start) / JUMP_DURATION));
+        window.scrollTo(0, from + (to - from) * t);
+        if (t < 1) jumpFrame = requestAnimationFrame(step);
+      };
+      jumpFrame = requestAnimationFrame(step);
+    });
+    ['wheel', 'touchstart'].forEach((type) =>
+      window.addEventListener(type, () => cancelAnimationFrame(jumpFrame), { passive: true }));
+
+    window.addEventListener('scroll', () => requestAnimationFrame(update), { passive: true });
+    window.addEventListener('resize', update);
+    window.addEventListener('load', update);
+    update();
+  </script>
+</body>
+
+</html>
