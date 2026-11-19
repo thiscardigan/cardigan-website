@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Contact — Cardigan</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+  <header class="header" id="header">
+    <div class="nav-bg" id="navBg"></div>
+    <nav class="nav" id="nav">
+      <button class="nav-toggle" id="navToggle" type="button" aria-label="Menu" aria-expanded="false"
+        aria-controls="navLinks"><span></span><span></span><span></span></button>
+      <div class="nav-links" id="navLinks">
+        <a href="index.html">Work</a>
+        <a href="about.html">About</a>
+        <a href="contact.html" aria-current="page">Contact</a>
+      </div>
+    </nav>
+    <a href="index.html" class="logo" id="logo">
+      <img src="assets/Cardigan.svg" alt="Cardigan" width="783" height="181">
+      <img src="assets/Cardigan-brown.svg" alt="" class="brown" width="783" height="181">
+    </a>
+  </header>
+
+  <main class="page container">
+    <!-- Contact page: content to come -->
+  </main>
+
+  <footer class="footer">
+    <h2 class="footer-tagline">Proudly Based<br>in Brooklyn (&amp; Beyond)</h2>
+
+    <div class="footer-top">
+      <div class="footer-contacts">
+        <div>
+          <span class="footer-label">New Business?</span>
+          <a href="mailto:hello@thiscardigan.com">hello@thiscardigan.com</a>
+        </div>
+        <div>
+          <span class="footer-label">Classic Landline</span>
+          <a href="tel:+17183040737">(718) 304-0737</a>
+        </div>
+        <div>
+          <span class="footer-label">Jobs & Internships</span>
+          <a href="mailto:jobs@thiscardigan.com">jobs@thiscardigan.com</a>
+        </div>
+      </div>
+      <div class="footer-social">
+        <a href="#">Instagram <span>↗</span></a>
+        <a href="#">Linkedin <span>↗</span></a>
+      </div>
+    </div>
+
+    <img class="footer-logo" src="assets/Cardigan.svg" alt="Cardigan">
+    <small class="footer-copyright">&copy; 2026 Cardigan</small>
+
+    <form class="newsletter" onsubmit="event.preventDefault()">
+      <label class="footer-label" for="email">Newsletter Signup</label>
+      <div class="newsletter-field">
+        <input id="email" type="email" placeholder="Your Email">
+        <button type="submit" aria-label="Subscribe">→</button>
+      </div>
+    </form>
+  </footer>
+
+  <script src="assets/js/transition.js"></script>
+</body>
+
+</html>

@@ -2,23 +2,37 @@
 
 Portfolio site for design studio Cardigan. Content will be managed in Sanity; the site will be a static site hosted on GitHub Pages.
 
-**Current focus: building the Sanity backend (content model) in `cardigan-cms/`.** The website in `web/` stays as plain HTML for now and is not connected to Sanity yet.
+The content model in `cardigan-cms/` is built. The website in `web/` is plain HTML + vanilla JS (no build step): the work page and project pages fetch published content from Sanity in the browser.
 
 ## Current repo structure
 
 ```
 cardigan/
-├── cardigan-cms/        # Sanity Studio — current focus
-├── web/                 # existing static site, unchanged
-│   ├── index.html       # work page
-│   ├── about.html       # about page
-│   └── assets/          # css, js, images, videos, fonts
+├── cardigan-cms/            # Sanity Studio
+├── web/                     # static site
+│   ├── index.html           # work page: hero scroll transition + CMS grid
+│   ├── project.html         # project page, chosen by ?slug=<project slug>
+│   ├── about.html           # empty for now
+│   ├── contact.html         # empty for now
+│   ├── style.css
+│   ├── serve.json           # local preview config (keeps ?slug= on .html URLs)
+│   └── assets/
+│       ├── js/
+│       │   ├── transition.js  # header scroll transition, mobile menu, hero button
+│       │   ├── sanity.js      # GROQ query helper + shared projections
+│       │   ├── media.js       # image/video/portable-text rendering (mobile alternatives)
+│       │   ├── work.js        # builds the work grid from the workPage singleton
+│       │   └── project.js     # builds a project page
+│       └── fonts, svgs
 ├── .gitignore
 └── CLAUDE.md
 ```
 
-- Do not restructure `web/` yet. Keep `index.html`, `about.html`, and `assets/` side by side so relative paths keep working.
-- Preview the site with `cd web && npx serve .`
+- Keep the HTML pages, `style.css`, and `assets/` side by side so relative paths keep working.
+- Header and footer markup is duplicated in each HTML page; change all four together.
+- Preview the site with `cd web && npx serve .` (http://localhost:3000).
+- The browser reads Sanity directly, so every origin serving the site must be in the project's CORS list: `cd cardigan-cms && npx sanity cors add <origin> --no-credentials`. `http://localhost:3000` is added; add the GitHub Pages URL before going live.
+- Layout: content max 1600px wide with 60px side padding (30px on mobile), 12-column grid with an 18px gap. Mobile breakpoint is 600px (same value in `style.css`, `transition.js`, and `media.js`).
 
 ## Sanity setup
 
@@ -120,17 +134,17 @@ After each step, run `npm run dev` and check the Studio before moving on.
 ## Media notes
 
 - Images: Sanity's image CDN resizes and converts formats on request; no manual export of multiple sizes needed.
-- Videos: Sanity stores files as uploaded, with no compression. Upload pre-compressed H.264 MP4s. No poster field; the site will show an automatic placeholder while videos load (to be built).
+- Videos: Sanity stores files as uploaded, with no compression. Upload pre-compressed H.264 MP4s. No poster field; the site shows a plain placeholder box until a video's size is known.
 - Do not commit large video files to git (GitHub rejects files over 100 MB).
 
 ## Code conventions
 
 - Write one concise but thorough description comment before each schema, function, and important variable.
 - Keep files small and modular: one schema type per file.
-- Default font for HTML is Arial; keep `div` styling minimal.
+- The whole site uses Saans (`assets/Saans-Regular.otf`, `Saans-Medium.otf`); keep `div` styling minimal.
 - No secrets in the repo; tokens go in `.env` (gitignored).
 
 ## Later (not now)
 
-- Connect `web/` to Sanity (likely by converting it to Astro: `assets/` → `public/`, HTML pages → `.astro` pages)
+- Possibly convert `web/` to Astro for pre-rendered pages (better SEO, clean `/work/<slug>` URLs): `assets/` → `public/`, HTML pages → `.astro` pages
 - Sanity webhook → GitHub Action → GitHub Pages so publishing in the Studio rebuilds the site automaticallys

@@ -1,6 +1,14 @@
+/* Saans is the only typeface on the site. */
 @font-face {
   font-family: 'Saans';
   src: url('assets/Saans-Regular.otf') format('opentype');
+  font-weight: 400;
+}
+
+@font-face {
+  font-family: 'Saans';
+  src: url('assets/Saans-Medium.otf') format('opentype');
+  font-weight: 500;
 }
 
 * {
@@ -13,10 +21,22 @@
   --p: 0;
   --bg: color-mix(in srgb, #F5EFE8 calc(var(--p) * 100%), #3A1A05);
   --text: color-mix(in srgb, #A05F3D calc(var(--p) * 100%), #F5EFE8);
+  /* Page side padding and the gap between grid columns. */
+  --gutter: 60px;
+  --col-gap: 18px;
+  --ink: #3A1A05;
+  --brown: #A05F3D;
 }
 
 body {
   font-family: 'Saans', sans-serif;
+  color: var(--ink);
+  background: #FFFFFF;
+}
+
+button,
+input {
+  font-family: inherit;
 }
 
 .hero {
@@ -117,6 +137,13 @@ body {
   gap: 30px;
 }
 
+/* Current page in the nav */
+.nav a[aria-current="page"] {
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 7px;
+}
+
 /* Hamburger: mobile only */
 .nav-toggle {
   display: none;
@@ -132,10 +159,10 @@ body {
 }
 
 .button img,
-.logo img,
-.work img {
+.logo img {
   display: block;
   width: 120%;
+  height: auto;
 }
 
 .button img {
@@ -167,15 +194,158 @@ body {
   }
 }
 
-.work img {
-  max-width: 1440px;
-  margin: 0 auto;
-}
-
 .logo .brown {
   position: absolute;
   top: 0;
   opacity: var(--p);
+}
+
+/* Page container: content rows max out at 1600px, with side padding. */
+.container {
+  max-width: calc(1600px + 2 * var(--gutter));
+  margin: 0 auto;
+  padding-left: var(--gutter);
+  padding-right: var(--gutter);
+}
+
+/* 12-column grid used by work rows, duo blocks, and the project header. */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--col-gap);
+  align-items: start;
+}
+
+/* Image or video filling its column */
+.media,
+.media img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Placeholder box until a video's size is known */
+video.is-loading {
+  aspect-ratio: 16 / 9;
+  background: #F5EFE8;
+}
+
+.status {
+  padding: 40px 0;
+  font-size: 20px;
+}
+
+.status a {
+  color: var(--brown);
+}
+
+/* Work page */
+.work {
+  padding-top: 110px;
+  padding-bottom: 140px;
+}
+
+.intro {
+  margin-bottom: 70px;
+  font-size: 40px;
+  font-weight: 400;
+  line-height: 1.22;
+}
+
+.work-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 72px;
+}
+
+.work-card {
+  grid-column: span var(--span);
+  color: inherit;
+  text-decoration: none;
+}
+
+.work-card .media {
+  transition: opacity 0.3s ease;
+}
+
+.work-card:hover .media {
+  opacity: 0.85;
+}
+
+.work-title,
+.work-subtitle {
+  font-size: 20px;
+  line-height: 1.4;
+}
+
+.work-title {
+  margin-top: 14px;
+}
+
+.work-subtitle {
+  color: var(--brown);
+}
+
+/* Project, about, and contact pages */
+.page {
+  min-height: 100vh;
+  padding-top: 320px;
+  padding-bottom: 140px;
+}
+
+.project-head {
+  margin-bottom: 64px;
+}
+
+.project-title {
+  grid-column: 1 / span 4;
+  font-size: 48px;
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.project-subtitle {
+  grid-column: 5 / -1;
+  font-size: 32px;
+  line-height: 1.3;
+  letter-spacing: 0.01em;
+}
+
+.project-blocks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--col-gap);
+}
+
+.block {
+  margin: 0;
+}
+
+.caption {
+  margin-top: 10px;
+  font-size: 14px;
+}
+
+.duo-item {
+  grid-column: span var(--span);
+}
+
+.block-text {
+  margin: 100px 0;
+}
+
+.block-text-body {
+  grid-column: 5 / -1;
+  font-size: 20px;
+  line-height: 1.5;
+}
+
+.block-text-body p + p {
+  margin-top: 1em;
+}
+
+.block-text-body a {
+  color: var(--brown);
 }
 
 /* Footer */
@@ -277,6 +447,73 @@ body {
 }
 
 @media (max-width: 600px) {
+  :root {
+    --gutter: 30px;
+    --col-gap: 12px;
+  }
+
+  /* On mobile every grid item takes the full width and items stack. */
+  .work-card,
+  .duo-item,
+  .project-title,
+  .project-subtitle,
+  .block-text-body {
+    grid-column: 1 / -1;
+  }
+
+  .grid {
+    row-gap: 40px;
+  }
+
+  .duo {
+    row-gap: var(--col-gap);
+  }
+
+  .work {
+    padding-top: 60px;
+    padding-bottom: 80px;
+  }
+
+  .intro {
+    margin-bottom: 40px;
+    font-size: 26px;
+  }
+
+  .work-grid {
+    gap: 40px;
+  }
+
+  .work-title,
+  .work-subtitle {
+    font-size: 16px;
+  }
+
+  .page {
+    padding-top: 150px;
+    padding-bottom: 80px;
+  }
+
+  .project-head {
+    row-gap: 16px;
+    margin-bottom: 40px;
+  }
+
+  .project-title {
+    font-size: 32px;
+  }
+
+  .project-subtitle {
+    font-size: 22px;
+  }
+
+  .block-text {
+    margin: 48px 0;
+  }
+
+  .block-text-body {
+    font-size: 17px;
+  }
+
   .nav-bg {
     height: 72px;
   }
@@ -413,8 +650,7 @@ body {
   }
 
   .button img,
-  .logo img,
-  .work img {
+  .logo img {
     width: 100%;
   }
 }
