@@ -35,29 +35,37 @@ npm run dev            # local Studio at http://localhost:3333
 npx sanity deploy      # publish Studio to *.sanity.studio (only after code/schema changes)
 ```
 
-## Sanity folder structure (to build)
+## Sanity folder structure
 
 ```
 cardigan-cms/
 ├── schemaTypes/
-│   ├── index.ts              # imports and exports every schema type
+│   ├── index.ts                 # imports and exports every schema type
 │   ├── documents/
 │   │   ├── project.ts
-│   │   ├── workPage.ts       # singleton
-│   │   └── about.ts          # singleton
+│   │   └── workPage.ts          # singleton
 │   └── objects/
-│       ├── media.ts          # image OR video, shared by blocks and cover
+│       ├── responsiveImage.ts   # image + alt + optional mobile image
+│       ├── responsiveVideo.ts   # video + optional mobile video + playback flags
+│       ├── media.ts             # image OR video (kind radio); used by project preview and duo
+│       ├── columns.ts           # GRID_COLUMNS (12) + shared leftColumns field
+│       ├── textBlock.ts
 │       ├── imageBlock.ts
 │       ├── videoBlock.ts
-│       └── duoBlock.ts
-├── structure.ts              # sidebar layout; pins singletons as single items
-└── sanity.config.ts          # existing file — register structure.ts here
+│       ├── duoBlock.ts
+│       └── workRow.ts           # one row of the work page grid
+├── structure.ts                 # sidebar: Work page singleton pinned, then Projects
+└── sanity.config.ts             # registers structure; hides singletons from "+ Create", limits their actions
 ```
 
-- `sanity.config.ts`, `schemaTypes/index.ts`, and `package.json` already exist from setup. Edit them; do not replace them.
-- **Documents** are things editors create and list (a project). **Objects** are reusable field groups that live inside documents (a duo block). **Singletons** are documents that should exist exactly once (the work page, the about page).
+- **Documents** are things editors create and list (a project). **Objects** are reusable field groups that live inside documents (a duo block). **Singletons** are documents that should exist exactly once (the work page).
+- The about page is **not** in the CMS; it stays hand-written HTML.
 
 ## Content model
+
+### The 12-column split rule
+
+Work-page rows and duo blocks share one rule: a `left` item, a `right` item, and `leftColumns` (integer 1–11). The right side always gets `12 − leftColumns`, so the two always add up to 12. A work row with no `right` is full width (12 columns) and hides `leftColumns`.
 
 ### Documents
 
@@ -66,62 +74,53 @@ cardigan-cms/
 |---|---|---|
 | `title` | string | required |
 | `slug` | slug | generated from title; becomes the project URL |
-| `client` | string | |
-| `year` | number | |
-| `tags` | array of strings | |
-| `summary` | text | short description |
-| `cover` | `media` | thumbnail on the work page |
-| `content` | array of `imageBlock`, `videoBlock`, `duoBlock` | the project page, top to bottom |
+| `subtitle` | string | short line shown under the title |
+| `preview` | `media` | required; thumbnail on the work page |
+| `content` | array of `textBlock`, `imageBlock`, `videoBlock`, `duoBlock` | the project page, top to bottom |
 
-**workPage** (singleton) — controls the work page
+**workPage** (singleton, document ID `workPage`) — controls the work page grid
 | Field | Type | Notes |
 |---|---|---|
-| `projects` | array of references to `project` | array order = display order; drag to reorder |
-
-**about** (singleton) — the about page
-| Field | Type | Notes |
-|---|---|---|
-| `body` | portable text | main about copy |
-| `image` | image | optional portrait/studio photo |
-| `contact` | email / links | |
+| `rows` | array of `workRow` | array order = display order; drag to reorder |
 
 ### Objects
 
-**media** — one image or one video
-| Field | Type | Notes |
-|---|---|---|
-| `type` | string, radio `image` / `video` | controls which field shows |
-| `image` | image | hotspot on; shown when type = image |
-| `alt` | string | for images |
-| `video` | file (accept `video/*`) | shown when type = video |
-| `poster` | image | still frame shown before video loads |
+**responsiveImage** — `image` (hotspot, required), `alt` (optional), `mobileImage` (optional; falls back to `image`)
 
-**imageBlock** — full-width image: `image`, `alt`, `caption`
+**responsiveVideo** — `video` (file, `video/*`, required), `mobileVideo` (optional; falls back to `video`), `autoplay` / `loop` / `muted` (booleans, default true)
 
-**videoBlock** — full-width video: `video`, `poster`, `autoplay`, `loop`, `muted` (booleans, default true for short loops)
+**media** — `kind` (radio `image` / `video`), `image` (`responsiveImage`, shown when kind = image), `video` (`responsiveVideo`, shown when kind = video)
 
-**duoBlock** — two items side by side
-| Field | Type | Notes |
-|---|---|---|
-| `left` | `media` | |
-| `right` | `media` | |
-| `ratio` | string, radio `50/50` / `60/40` / `40/60` | |
+**textBlock** — `body`: portable text (paragraphs, bold, italic, links)
 
-## Build order
+**imageBlock** — full-width image: `image` (`responsiveImage`), `caption`
 
-1. `media` object (everything else reuses it)
-2. `imageBlock`, `videoBlock`, `duoBlock`
-3. `project` document — test by creating 1–2 real projects in the Studio
-4. `workPage` singleton + `structure.ts` — test reordering
-5. `about` singleton
-6. `npx sanity deploy` so others can log in from the browser
+**videoBlock** — full-width video: `video` (`responsiveVideo`), `caption`
+
+**duoBlock** — two media side by side: `left` (`media`), `right` (`media`), `leftColumns` (default 6)
+
+**workRow** — one work page row: `left` (reference → project, required), `right` (reference → project, optional), `leftColumns` (default 8)
+
+### Querying the work page (GROQ)
+
+```groq
+*[_id == "workPage"][0]{
+  rows[]{ leftColumns, left->{title, slug, preview}, right->{title, slug, preview} }
+}
+```
+
+## Build status
+
+Schema built and validated. Next:
+1. `npm run dev`, create 1–2 real projects, then build the Work page rows and test reordering/splits
+2. `npx sanity deploy` so others can log in from the browser
 
 After each step, run `npm run dev` and check the Studio before moving on.
 
 ## Media notes
 
 - Images: Sanity's image CDN resizes and converts formats on request; no manual export of multiple sizes needed.
-- Videos: Sanity stores files as uploaded, with no compression. Upload pre-compressed H.264 MP4s. Every video should have a `poster`.
+- Videos: Sanity stores files as uploaded, with no compression. Upload pre-compressed H.264 MP4s. No poster field; the site will show an automatic placeholder while videos load (to be built).
 - Do not commit large video files to git (GitHub rejects files over 100 MB).
 
 ## Code conventions
