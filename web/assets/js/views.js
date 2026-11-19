@@ -10,8 +10,12 @@ import { escapeHtml, renderImage, renderMedia, renderPortableText, renderVideo }
 /** Grid width in columns; matches GRID_COLUMNS in cardigan-cms. */
 const COLUMNS = 12;
 
-/** `sizes` hint for an image spanning `span` of the 12 columns. */
-const sizesFor = (span) => `(max-width: 600px) 100vw, ${Math.round((span / COLUMNS) * 100)}vw`;
+/**
+ * `sizes` hint for an image spanning `span` of the 12 columns. Below `stackWidth` (px) items
+ * stack full width: 600 for project blocks, 800 for work page previews (see style.css).
+ */
+const sizesFor = (span, stackWidth = 600) =>
+  `(max-width: ${stackWidth}px) 100vw, ${Math.round((span / COLUMNS) * 100)}vw`;
 
 /* ---------- Work page ---------- */
 
@@ -26,7 +30,7 @@ export const WORK_QUERY = `*[_id == "workPage"][0]{
 /** Renders one project card spanning `span` columns. `projectHref(slug)` builds its link. */
 function renderCard(project, span, projectHref) {
   return `<a class="work-card" href="${escapeHtml(projectHref(project.slug))}" style="--span: ${span}">
-    ${renderMedia(project.preview, sizesFor(span))}
+    ${renderMedia(project.preview, sizesFor(span, 800))}
     <p class="work-title">${escapeHtml(project.title)}</p>
     ${project.subtitle ? `<p class="work-subtitle">${escapeHtml(project.subtitle)}</p>` : ''}
   </a>`;

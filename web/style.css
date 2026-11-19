@@ -29,6 +29,8 @@
 }
 
 body {
+  /* Nothing may scroll sideways; on mobile that would widen the page past the screen. */
+  overflow-x: clip;
   font-family: 'Saans', sans-serif;
   color: var(--ink);
   background: #FFFFFF;
@@ -71,6 +73,9 @@ input {
   /* Same height as .hero, so the logo below is placed within the visible screen. */
   height: 100vh;
   height: 100svh;
+  /* Clips the button as it rolls off-screen, so the header never makes the page wider than
+     the screen (Chrome on mobile would otherwise widen the layout and crop the logo). */
+  overflow: hidden;
   pointer-events: none;
   z-index: 20;
 }
@@ -452,6 +457,33 @@ video.is-loading {
   cursor: pointer;
 }
 
+/* Below 800px, work page previews stack full width as squares (height = width). The media
+   fills the square and is cropped evenly from the overflowing sides (object-fit: cover). */
+@media (max-width: 800px) {
+  .work-card {
+    grid-column: 1 / -1;
+  }
+
+  /* Two projects stacked in one row get the same spacing as separate rows. */
+  .work-row {
+    row-gap: 72px;
+  }
+
+  .work-card .media {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+  }
+
+  .work-card .media img,
+  .work-card video.media {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+  }
+}
+
 @media (max-width: 600px) {
   :root {
     --gutter: 30px;
@@ -486,24 +518,13 @@ video.is-loading {
   }
 
   /* Same spacing between rows and between two projects stacked within a row. */
-  .work-grid,
-  .work-row {
+  /* row-gap only: a column gap would multiply across the 11 gaps and overflow the screen. */
+  .work-grid {
     gap: 60px;
   }
 
-  /* Work page previews are square on mobile: the media fills the frame's height and is
-     cropped evenly on the sides (object-fit: cover). */
-  .work-card .media {
-    aspect-ratio: 1 / 1;
-    overflow: hidden;
-  }
-
-  .work-card .media img,
-  .work-card video.media {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center;
+  .work-row {
+    row-gap: 60px;
   }
 
   .work-title,
@@ -670,8 +691,8 @@ video.is-loading {
     left: 30px;
     bottom: 8vh;
     bottom: 8svh;
-    width: calc(100% - 60px);
-    max-width: none;
+    width: calc(100vw - 2 * var(--gutter));
+    max-width: calc(100vw - 2 * var(--gutter));
   }
 
   .button img,
