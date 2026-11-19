@@ -12,12 +12,15 @@ const SANITY = {
 };
 
 /**
- * Runs a GROQ query against the CDN-cached API and returns its `result`.
+ * Runs a GROQ query and returns its `result`.
  * `params` become GROQ variables (e.g. {slug: 'lvma'} → $slug).
+ * The browser uses the cached CDN (`apicdn`); the build passes {cdn: false} for the freshest
+ * content right after a publish.
  */
-export async function query(groq, params = {}) {
+export async function query(groq, params = {}, { cdn = true } = {}) {
+  const host = cdn ? 'apicdn' : 'api';
   const url = new URL(
-    `https://${SANITY.projectId}.apicdn.sanity.io/v${SANITY.apiVersion}/data/query/${SANITY.dataset}`,
+    `https://${SANITY.projectId}.${host}.sanity.io/v${SANITY.apiVersion}/data/query/${SANITY.dataset}`,
   );
   url.searchParams.set('query', groq);
   for (const [key, value] of Object.entries(params)) {

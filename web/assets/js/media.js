@@ -41,20 +41,19 @@ export function renderImage(data, sizes = '100vw') {
 }
 
 /**
- * Renders a responsiveVideo as <video>. The mobile file (if any) is chosen on small screens.
- * Shows a placeholder box until the video's size is known (see initVideos).
+ * Renders a responsiveVideo as <video>. The file URLs go in data attributes; initVideos picks
+ * the mobile or desktop one in the browser (this function also runs at build time, in Node).
+ * Shows a placeholder box until the video's size is known.
  */
 export function renderVideo(data) {
   if (!data?.src) return '';
-  const useMobile = data.mobileSrc && window.matchMedia(MOBILE_QUERY).matches;
-  const src = useMobile ? data.mobileSrc : data.src;
-  const autoplay = data.autoplay !== false;
   const attrs = [
-    autoplay ? 'autoplay' : 'controls',
+    data.autoplay !== false ? 'autoplay' : 'controls',
     data.loop !== false ? 'loop' : '',
     data.muted !== false ? 'muted' : '',
   ].join(' ');
-  return `<video class="media is-loading" src="${src}" ${attrs} playsinline preload="metadata"></video>`;
+  const mobile = data.mobileSrc ? ` data-mobile-src="${data.mobileSrc}"` : '';
+  return `<video class="media is-loading" data-src="${data.src}"${mobile} ${attrs} playsinline preload="metadata"></video>`;
 }
 
 /** Renders a media object (image or video, depending on `kind`). */
@@ -86,11 +85,14 @@ export function renderPortableText(blocks = []) {
 }
 
 /**
- * Prepares videos inserted via innerHTML: forces `muted` (needed for autoplay in some browsers)
- * and removes the loading placeholder once the video's dimensions are known.
+ * Starts rendered videos in the browser: sets the source (mobile file on small screens, if set),
+ * forces `muted` (needed for autoplay in some browsers), and removes the loading placeholder
+ * once the video's dimensions are known.
  */
 export function initVideos(root) {
-  root.querySelectorAll('video').forEach((video) => {
+  const isMobile = window.matchMedia(MOBILE_QUERY).matches;
+  root.querySelectorAll('video[data-src]').forEach((video) => {
+    video.src = (isMobile && video.dataset.mobileSrc) || video.dataset.src;
     if (video.hasAttribute('muted')) video.muted = true;
     const ready = () => video.classList.remove('is-loading');
     if (video.readyState >= 1) ready();

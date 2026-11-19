@@ -2,7 +2,7 @@
 
 Portfolio site for design studio Cardigan. Content will be managed in Sanity; the site will be a static site hosted on GitHub Pages.
 
-The content model in `cardigan-cms/` is built. The website in `web/` is plain HTML + vanilla JS (no build step): the work page and project pages fetch published content from Sanity in the browser.
+The content model in `cardigan-cms/` is built. The website in `web/` is plain HTML + vanilla JS. A small build script (`web/build.mjs`) pre-renders the work page and every project page from Sanity into `web/dist/`, which a GitHub Action deploys to GitHub Pages. Publishing in the Studio triggers that Action through a Sanity webhook.
 
 ## Current repo structure
 
@@ -16,13 +16,17 @@ cardigan/
 │   ├── contact.html         # empty for now
 │   ├── style.css
 │   ├── serve.json           # local preview config (keeps ?slug= on .html URLs)
+│   ├── build.mjs            # pre-renders the site into dist/ (npm run build)
+│   ├── package.json         # "type": "module" + build/preview scripts; no dependencies
+│   ├── dist/                # build output (gitignored)
 │   └── assets/
 │       ├── js/
 │       │   ├── transition.js  # header scroll transition, mobile menu, hero button
 │       │   ├── sanity.js      # GROQ query helper + shared projections
 │       │   ├── media.js       # image/video/portable-text rendering (mobile alternatives)
-│       │   ├── work.js        # builds the work grid from the workPage singleton
-│       │   └── project.js     # builds a project page
+│       │   ├── views.js       # queries + page rendering, shared by browser and build (no window/document)
+│       │   ├── work.js        # browser: fills the work grid (skipped when pre-rendered)
+│       │   └── project.js     # browser: fills a project page (skipped when pre-rendered)
 │       └── fonts, svgs
 ├── .gitignore
 └── CLAUDE.md
@@ -30,8 +34,8 @@ cardigan/
 
 - Keep the HTML pages, `style.css`, and `assets/` side by side so relative paths keep working.
 - Header and footer markup is duplicated in each HTML page; change all four together.
-- Preview the site with `cd web && npx serve .` (http://localhost:3000).
-- The browser reads Sanity directly, so every origin serving the site must be in the project's CORS list: `cd cardigan-cms && npx sanity cors add <origin> --no-credentials`. `http://localhost:3000` is added; add the GitHub Pages URL before going live.
+- **Local preview (no build):** `cd web && npx serve .` (http://localhost:3000). Pages fetch content in the browser; project pages are `project.html?slug=<slug>`. This needs the origin in Sanity's CORS list (`http://localhost:3000` is added; add others with `cd cardigan-cms && npx sanity cors add <origin> --no-credentials`).
+- **Production build:** `cd web && npm run build && npm run preview`. Content is baked into the HTML; project pages live at `work/<slug>/` (they use `<base href="../../">` so relative paths still work). The deployed site doesn't call Sanity for content, so it needs no CORS entry.
 - Layout: content max 1600px wide with 60px side padding (30px on mobile), 12-column grid with an 18px gap. Mobile breakpoint is 600px (same value in `style.css`, `transition.js`, and `media.js`).
 
 ## Sanity setup
@@ -131,6 +135,20 @@ Schema built and validated. Next:
 
 After each step, run `npm run dev` and check the Studio before moving on.
 
+## Deployment (GitHub Pages)
+
+`.github/workflows/deploy.yml` runs `npm run build` in `web/` and deploys `web/dist`. It runs on pushes to `main` that touch `web/`, on manual "Run workflow", and on a `repository_dispatch` event of type `sanity-publish`.
+
+One-time setup:
+1. GitHub repo → Settings → Pages → Source: **GitHub Actions**.
+2. GitHub → Settings → Developer settings → Fine-grained personal access token: only this repo, permission **Contents: Read and write**. (It expires; renew it and update the webhook header.)
+3. sanity.io/manage → project → API → Webhooks → Create:
+   - URL: `https://api.github.com/repos/<owner>/<repo>/dispatches`, method POST
+   - Dataset `production`; trigger on Create, Update, Delete; filter `_type in ["project", "workPage"]`; drafts off
+   - Projection: `{"event_type": "sanity-publish"}`
+   - Headers: `Authorization: Bearer <token>`, `Accept: application/vnd.github+json`
+   - Never commit the token.
+
 ## Media notes
 
 - Images: Sanity's image CDN resizes and converts formats on request; no manual export of multiple sizes needed.
@@ -146,5 +164,4 @@ After each step, run `npm run dev` and check the Studio before moving on.
 
 ## Later (not now)
 
-- Possibly convert `web/` to Astro for pre-rendered pages (better SEO, clean `/work/<slug>` URLs): `assets/` → `public/`, HTML pages → `.astro` pages
-- Sanity webhook → GitHub Action → GitHub Pages so publishing in the Studio rebuilds the site automaticallys
+- Possibly convert `web/` to Astro if templating gets heavier (shared header/footer partials): `assets/` → `public/`, HTML pages → `.astro` pages

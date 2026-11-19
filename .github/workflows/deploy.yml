@@ -1,0 +1,50 @@
+# Builds the site from Sanity (web/build.mjs) and deploys web/dist to GitHub Pages.
+# Runs when:
+#   - code in web/ is pushed to main
+#   - content is published in the Studio (Sanity webhook → repository_dispatch "sanity-publish")
+#   - someone clicks "Run workflow" in the Actions tab
+name: Deploy site
+
+on:
+  push:
+    branches: [main]
+    paths: ['web/**', '.github/workflows/deploy.yml']
+  repository_dispatch:
+    types: [sanity-publish]
+  workflow_dispatch:
+
+# Minimum permissions needed to publish to GitHub Pages.
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One deploy at a time; a newer publish waits for the running one instead of cancelling it.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build from Sanity
+        working-directory: web
+        run: npm run build
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
