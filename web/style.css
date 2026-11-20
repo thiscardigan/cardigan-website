@@ -268,10 +268,11 @@ video.is-loading {
   line-height: 1.22;
 }
 
+/* Rows stack vertically with a large gap on desktop (smaller on tablet and mobile below). */
 .work-grid {
   display: flex;
   flex-direction: column;
-  gap: 72px;
+  gap: 216px;
 }
 
 .work-card {
@@ -470,6 +471,10 @@ video.is-loading {
   }
 
   /* Two projects stacked in one row get the same spacing as separate rows. */
+  .work-grid {
+    gap: 72px;
+  }
+
   .work-row {
     row-gap: 72px;
   }
