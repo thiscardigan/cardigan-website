@@ -268,11 +268,10 @@ video.is-loading {
   line-height: 1.22;
 }
 
-/* Rows stack vertically with a large gap on desktop (smaller on tablet and mobile below). */
 .work-grid {
   display: flex;
   flex-direction: column;
-  gap: 216px;
+  gap: 72px;
 }
 
 .work-card {
@@ -328,10 +327,11 @@ video.is-loading {
   letter-spacing: 0.01em;
 }
 
+/* Content blocks stack with a gap 3x the column gap on desktop (mobile resets it below). */
 .project-blocks {
   display: flex;
   flex-direction: column;
-  gap: var(--col-gap);
+  gap: calc(3 * var(--col-gap));
 }
 
 .block {
@@ -471,10 +471,6 @@ video.is-loading {
   }
 
   /* Two projects stacked in one row get the same spacing as separate rows. */
-  .work-grid {
-    gap: 72px;
-  }
-
   .work-row {
     row-gap: 72px;
   }
@@ -515,6 +511,10 @@ video.is-loading {
 
   .duo {
     row-gap: var(--col-gap);
+  }
+
+  .project-blocks {
+    gap: var(--col-gap);
   }
 
   .work {
