@@ -28,6 +28,11 @@
   --brown: #A05F3D;
 }
 
+/* Brown behind the page, seen when overscrolling past the top (hero) or bottom (footer). */
+html {
+  background: #3A1A05;
+}
+
 body {
   /* Nothing may scroll sideways; on mobile that would widen the page past the screen. */
   overflow-x: clip;
