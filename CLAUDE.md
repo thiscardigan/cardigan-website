@@ -53,6 +53,8 @@ npm run dev            # local Studio at http://localhost:3333
 npx sanity deploy      # publish Studio to *.sanity.studio (only after code/schema changes)
 ```
 
+Hosted Studio: https://cardigan-studio.sanity.studio (host name and app ID are set in `sanity.cli.ts`). Editors are invited at sanity.io/manage → project → Members.
+
 ## Sanity folder structure
 
 ```
