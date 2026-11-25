@@ -1,6 +1,12 @@
 /* Saans is the only typeface on the site. */
 @font-face {
   font-family: 'Saans';
+  src: url('assets/Saans-Light.otf') format('opentype');
+  font-weight: 300;
+}
+
+@font-face {
+  font-family: 'Saans';
   src: url('assets/Saans-Regular.otf') format('opentype');
   font-weight: 400;
 }
@@ -44,6 +50,16 @@ body {
 button,
 input {
   font-family: inherit;
+}
+
+/* Headings use Saans Regular, not the browser's default bold. */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-weight: 400;
 }
 
 .hero {
@@ -368,7 +384,7 @@ video.is-loading {
 /* About page: section headings share one large size; sections are spaced well apart. */
 .about-heading {
   font-size: 64px;
-  font-weight: 400;
+  font-weight: 300;
   line-height: 1.08;
   letter-spacing: -0.01em;
 }
@@ -396,32 +412,11 @@ video.is-loading {
   margin-bottom: 56px;
 }
 
-/* Client logos: a 4-wide grid in a light rounded panel. */
+/* Client logos: a single full-width image of the logo grid. */
 .client-logos {
-  list-style: none;
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  row-gap: 48px;
-  column-gap: var(--col-gap);
-  padding: 64px 12%;
-  background: #F5F3F1;
-  border-radius: 8px;
-  color: #8C8C8C;
-  font-size: 22px;
-  text-align: center;
-}
-
-.client-logos li {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 72px;
-}
-
-/* Real logos (when swapped in) stay within the row height. */
-.client-logos img {
-  max-width: 100%;
-  max-height: 72px;
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
 /* Capabilities: three lists, each 3 of the 12 columns. */
@@ -433,12 +428,12 @@ video.is-loading {
   margin-bottom: 20px;
   color: var(--brown);
   font-size: 20px;
-  font-weight: 500;
 }
 
 .capability-list {
   list-style: none;
   font-size: 32px;
+  font-weight: 300;
   line-height: 1.3;
 }
 
@@ -474,17 +469,6 @@ video.is-loading {
 
   .about-section .about-heading {
     margin-bottom: 32px;
-  }
-
-  .client-logos {
-    grid-template-columns: repeat(2, 1fr);
-    row-gap: 32px;
-    padding: 40px 20px;
-    font-size: 17px;
-  }
-
-  .client-logos li {
-    min-height: 56px;
   }
 
   /* Lists stack, one per row. */
