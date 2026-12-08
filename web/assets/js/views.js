@@ -54,7 +54,7 @@ export function renderWorkGrid(page, projectHref) {
 
 /** Project fields for a full project page. */
 const PROJECT = `{
-  title, subtitle, "slug": slug.current,
+  title, subtitle, "slug": slug.current, "cover": cover${MEDIA},
   content[]{
     _type, _key,
     _type == "textBlock" => { body },
@@ -93,14 +93,17 @@ function renderBlock(block) {
   }
 }
 
-/** Renders a project page body: title and subtitle on top, then the content blocks. */
+/** Renders a project page body: title and subtitle on top, then the optional cover, then the content blocks. */
 export function renderProject(project) {
   return `
     <header class="grid project-head">
       <h1 class="project-title">${escapeHtml(project.title)}</h1>
       ${project.subtitle ? `<p class="project-subtitle">${escapeHtml(project.subtitle.trim())}</p>` : ''}
     </header>
-    <div class="project-blocks">${(project.content || []).map(renderBlock).join('')}</div>`;
+    <div class="project-blocks">
+      ${project.cover ? `<figure class="block project-cover">${renderMedia(project.cover, '100vw')}</figure>` : ''}
+      ${(project.content || []).map(renderBlock).join('')}
+    </div>`;
 }
 
 /** Browser tab title for a project page. */
