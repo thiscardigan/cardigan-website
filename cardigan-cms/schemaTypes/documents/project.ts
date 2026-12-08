@@ -20,7 +20,13 @@ export const project = defineType({
     defineField({
       name: 'subtitle',
       type: 'string',
-      description: 'Short line shown under the title.',
+      description: 'Shown under the title on the project page.',
+    }),
+    defineField({
+      name: 'listingSubhead',
+      title: 'Listing subhead',
+      type: 'string',
+      description: 'Shown under the title on the work page. Leave empty to use the subtitle.',
     }),
     defineField({
       name: 'preview',

@@ -19,8 +19,8 @@ const sizesFor = (span, stackWidth = 600) =>
 
 /* ---------- Work page ---------- */
 
-/** Fields needed to show a project in the grid. */
-const CARD = `{ title, subtitle, "slug": slug.current, preview${MEDIA} }`;
+/** Fields needed to show a project in the grid. The subhead falls back to the project subtitle. */
+const CARD = `{ title, "subhead": coalesce(listingSubhead, subtitle), "slug": slug.current, preview${MEDIA} }`;
 
 /** The work page's rows, in display order, with both projects expanded. */
 export const WORK_QUERY = `*[_id == "workPage"][0]{
@@ -32,7 +32,7 @@ function renderCard(project, span, projectHref) {
   return `<a class="work-card" href="${escapeHtml(projectHref(project.slug))}" style="--span: ${span}">
     ${renderMedia(project.preview, sizesFor(span, 800))}
     <p class="work-title">${escapeHtml(project.title)}</p>
-    ${project.subtitle ? `<p class="work-subtitle">${escapeHtml(project.subtitle)}</p>` : ''}
+    ${project.subhead ? `<p class="work-subtitle">${escapeHtml(project.subhead)}</p>` : ''}
   </a>`;
 }
 
