@@ -52,6 +52,9 @@ export function renderWorkGrid(page, projectHref) {
 
 /* ---------- Project page ---------- */
 
+/** One side of a duo: media fields plus the heading and text used when `kind` is "text". */
+const DUO_SIDE = MEDIA.replace(/ }$/, ', heading, text }');
+
 /** Project fields for a full project page. */
 const PROJECT = `{
   title, subtitle, "slug": slug.current, "cover": cover${MEDIA},
@@ -60,7 +63,7 @@ const PROJECT = `{
     _type == "textBlock" => { body },
     _type == "imageBlock" => { caption, "image": image${RESPONSIVE_IMAGE} },
     _type == "videoBlock" => { caption, "video": video${RESPONSIVE_VIDEO} },
-    _type == "duoBlock" => { leftColumns, "left": left${MEDIA}, "right": right${MEDIA} }
+    _type == "duoBlock" => { leftColumns, "left": left${DUO_SIDE}, "right": right${DUO_SIDE} }
   }
 }`;
 
@@ -72,6 +75,11 @@ export const ALL_PROJECTS_QUERY = `*[_type == "project" && defined(slug.current)
 
 /** Optional caption under a full-width block. */
 const caption = (text) => (text ? `<p class="caption">${escapeHtml(text)}</p>` : '');
+
+/** Text side of a duo: optional brown underlined heading, then the text. */
+const renderDuoText = (side) =>
+  `${side.heading ? `<h2 class="duo-heading">${escapeHtml(side.heading)}</h2>` : ''}
+   <div class="duo-body">${renderPortableText(side.text)}</div>`;
 
 /** Renders one content block by its type. Unknown types are skipped. */
 function renderBlock(block) {
@@ -85,7 +93,9 @@ function renderBlock(block) {
     case 'duoBlock': {
       const left = block.leftColumns || COLUMNS / 2;
       const side = (media, span) =>
-        `<div class="duo-item" style="--span: ${span}">${renderMedia(media, sizesFor(span))}</div>`;
+        media?.kind === 'text'
+          ? `<div class="duo-item duo-text" style="--span: ${span}">${renderDuoText(media)}</div>`
+          : `<div class="duo-item" style="--span: ${span}">${renderMedia(media, sizesFor(span))}</div>`;
       return `<div class="grid block duo">${side(block.left, left)}${side(block.right, COLUMNS - left)}</div>`;
     }
     default:

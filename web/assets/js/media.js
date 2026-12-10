@@ -62,7 +62,7 @@ export function renderMedia(media, sizes) {
   return media.kind === 'video' ? renderVideo(media.video) : renderImage(media.image, sizes);
 }
 
-/** Renders portable text (paragraphs, bold, italic, links) as HTML. */
+/** Renders portable text (paragraphs, bold, italic, highlight, links) as HTML. */
 export function renderPortableText(blocks = []) {
   return blocks
     .filter((block) => block._type === 'block')
@@ -74,6 +74,7 @@ export function renderPortableText(blocks = []) {
           for (const mark of span.marks || []) {
             if (mark === 'strong') text = `<strong>${text}</strong>`;
             else if (mark === 'em') text = `<em>${text}</em>`;
+            else if (mark === 'highlight') text = `<span class="highlight">${text}</span>`;
             else if (links[mark]?.href) text = `<a href="${escapeHtml(links[mark].href)}">${text}</a>`;
           }
           return text;

@@ -34,9 +34,11 @@
   --brown: #A05F3D;
 }
 
-/* Brown behind the page, seen when overscrolling past the top (hero) or bottom (footer). */
+/* Brown behind the page (matches the hero and footer). Overscroll bounce is turned off so it never
+   shows as a strip above or below the page. */
 html {
   background: #3A1A05;
+  overscroll-behavior-y: none;
 }
 
 body {
@@ -363,6 +365,31 @@ video.is-loading {
   grid-column: span var(--span);
 }
 
+/* Text side of a duo: brown underlined heading, then body text. */
+.duo-heading {
+  margin-bottom: 72px;
+  color: var(--brown);
+  font-size: 24px;
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+
+.duo-body {
+  font-size: 20px;
+  line-height: 1.5;
+}
+
+.duo-body p + p {
+  margin-top: 1em;
+}
+
+.highlight,
+.duo-body a {
+  color: var(--brown);
+}
+
 .block-text {
   margin: 100px 0;
 }
@@ -539,6 +566,11 @@ video.is-loading {
 .footer-social a {
   display: flex;
   justify-content: space-between;
+  transition: color 0.2s;
+}
+
+.footer-social a:hover {
+  color: #FF8ABD;
 }
 
 .footer-logo {
@@ -684,8 +716,14 @@ video.is-loading {
     margin: 48px 0;
   }
 
-  .block-text-body {
+  .block-text-body,
+  .duo-body {
     font-size: 17px;
+  }
+
+  .duo-heading {
+    margin-bottom: 32px;
+    font-size: 20px;
   }
 
   .nav-bg {

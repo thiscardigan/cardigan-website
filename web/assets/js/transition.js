@@ -87,23 +87,41 @@ mobileQuery.addEventListener('change', () => setMenuOpen(false));
 /** Duration (ms) of the smooth scroll when the spinning button is clicked. */
 const JUMP_DURATION = 1200;
 let jumpFrame;
-if (button && hero) {
-  // Clicking the button scrolls smoothly to the end of the hero (the work grid).
-  button.addEventListener('click', (e) => {
-    e.preventDefault();
-    const from = window.scrollY;
-    const to = hero.offsetHeight - layout().navHeight;
-    const start = performance.now();
-    cancelAnimationFrame(jumpFrame);
-    const step = (now) => {
-      const t = ease(clamp01((now - start) / JUMP_DURATION));
-      window.scrollTo(0, from + (to - from) * t);
-      if (t < 1) jumpFrame = requestAnimationFrame(step);
-    };
-    jumpFrame = requestAnimationFrame(step);
-  });
+
+/** Scrolls to the end of the hero, where the work grid starts. Smoothly, or instantly on arrival. */
+function scrollToWork(smooth) {
+  const to = hero.offsetHeight - layout().navHeight;
+  cancelAnimationFrame(jumpFrame);
+  if (!smooth) {
+    window.scrollTo(0, to);
+    return;
+  }
+  const from = window.scrollY;
+  const start = performance.now();
+  const step = (now) => {
+    const t = ease(clamp01((now - start) / JUMP_DURATION));
+    window.scrollTo(0, from + (to - from) * t);
+    if (t < 1) jumpFrame = requestAnimationFrame(step);
+  };
+  jumpFrame = requestAnimationFrame(step);
+}
+
+if (hero) {
+  // The spinning button and the Work nav link both glide to the work grid.
+  document.querySelectorAll('#button, .nav-links a[href$="#work"]').forEach((a) =>
+    a.addEventListener('click', (e) => {
+      e.preventDefault();
+      scrollToWork(true);
+    }));
   ['wheel', 'touchstart'].forEach((type) =>
     window.addEventListener(type, () => cancelAnimationFrame(jumpFrame), { passive: true }));
+
+  // Arriving via index.html#work (Work link on another page): start right where the work begins.
+  // Repeated on load because the browser's own anchor jump can land after this script runs.
+  if (location.hash === '#work') {
+    scrollToWork(false);
+    window.addEventListener('load', () => scrollToWork(false));
+  }
 }
 
 window.addEventListener('scroll', () => requestAnimationFrame(update), { passive: true });

@@ -1,5 +1,20 @@
 import {defineArrayMember, defineField, defineType} from 'sanity'
 
+/** Link annotation for rich text. Shared with the text side of a duo. */
+export const linkAnnotation = defineArrayMember({
+  name: 'link',
+  title: 'Link',
+  type: 'object',
+  fields: [
+    defineField({
+      name: 'href',
+      title: 'URL',
+      type: 'url',
+      validation: (rule) => rule.uri({scheme: ['http', 'https', 'mailto'], allowRelative: true}),
+    }),
+  ],
+})
+
 /**
  * textBlock — a section of rich text in a project's content list.
  * Kept to paragraphs, bold/italic and links so the site's typography stays consistent.
@@ -23,22 +38,7 @@ export const textBlock = defineType({
               {title: 'Bold', value: 'strong'},
               {title: 'Italic', value: 'em'},
             ],
-            annotations: [
-              defineArrayMember({
-                name: 'link',
-                title: 'Link',
-                type: 'object',
-                fields: [
-                  defineField({
-                    name: 'href',
-                    title: 'URL',
-                    type: 'url',
-                    validation: (rule) =>
-                      rule.uri({scheme: ['http', 'https', 'mailto'], allowRelative: true}),
-                  }),
-                ],
-              }),
-            ],
+            annotations: [linkAnnotation],
           },
         }),
       ],

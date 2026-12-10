@@ -2,7 +2,7 @@ import {defineField, defineType} from 'sanity'
 import {GRID_COLUMNS, leftColumnsField} from './columns'
 
 /**
- * duoBlock — two media (image or video each) side by side in a project's content list.
+ * duoBlock — two sides (image, video or text each) side by side in a project's content list.
  * `leftColumns` sets the split of the 12-column grid; the right side gets the remainder.
  */
 export const duoBlock = defineType({
@@ -23,7 +23,7 @@ export const duoBlock = defineType({
     prepare: ({leftColumns, leftKind, leftImage}) => ({
       title: `Duo ${leftColumns ?? '?'} / ${leftColumns ? GRID_COLUMNS - leftColumns : '?'}`,
       subtitle: 'Duo',
-      media: leftKind === 'video' ? undefined : leftImage,
+      media: leftKind === 'image' ? leftImage : undefined,
     }),
   },
 })
