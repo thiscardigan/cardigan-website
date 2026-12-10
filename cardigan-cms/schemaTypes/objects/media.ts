@@ -12,7 +12,7 @@ const onlyFor = (kind: string, check: (value: unknown) => true | string) =>
   (value: unknown, context: {parent?: unknown}) =>
     (context.parent as {kind?: string} | undefined)?.kind === kind ? check(value) : true
 
-/** Kind picker that drops the "Text" choice outside duo blocks (cover and preview are image or video only). */
+/** Kind picker that drops the "Text" choice outside duo blocks (a project preview is image or video only). */
 function KindInput(props: StringInputProps) {
   if (inDuo(props.path)) return props.renderDefault(props)
   const list = (props.schemaType.options?.list || []).filter(
@@ -28,7 +28,7 @@ const Highlight = (props: {children?: unknown}) =>
 /**
  * media — one image, one video, or (on a duo side only) a heading and text, picked with the `kind` radio.
  * Only the fields matching `kind` are shown and checked.
- * Used for a project's preview and cover and for each side of a duo block.
+ * Used for a project's preview and for each side of a duo block.
  */
 export const media = defineType({
   name: 'media',

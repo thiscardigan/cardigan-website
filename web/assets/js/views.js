@@ -57,7 +57,7 @@ const DUO_SIDE = MEDIA.replace(/ }$/, ', heading, text }');
 
 /** Project fields for a full project page. */
 const PROJECT = `{
-  title, subtitle, "slug": slug.current, "cover": cover${MEDIA},
+  title, subtitle, "slug": slug.current,
   content[]{
     _type, _key,
     _type == "textBlock" => { body },
@@ -103,7 +103,7 @@ function renderBlock(block) {
   }
 }
 
-/** Renders a project page body: title and subtitle on top, then the optional cover, then the content blocks. */
+/** Renders a project page body: title and subtitle on top, then the content blocks. */
 export function renderProject(project) {
   return `
     <header class="grid project-head">
@@ -111,7 +111,6 @@ export function renderProject(project) {
       ${project.subtitle ? `<p class="project-subtitle">${escapeHtml(project.subtitle.trim())}</p>` : ''}
     </header>
     <div class="project-blocks">
-      ${project.cover ? `<figure class="block project-cover">${renderMedia(project.cover, '100vw')}</figure>` : ''}
       ${(project.content || []).map(renderBlock).join('')}
     </div>`;
 }
