@@ -21,6 +21,15 @@ import {
 const SRC = dirname(fileURLToPath(import.meta.url));
 const OUT = join(SRC, 'dist');
 
+/** Site address written into the HTML source (link preview image). */
+const SOURCE_URL = 'https://thiscardigan.github.io/cardigan-website/';
+
+/**
+ * Address of the site being built, so link previews load the image from the same deploy.
+ * SITE_URL can be set in the host's build settings; Cloudflare Pages sets CF_PAGES_URL itself.
+ */
+const SITE_URL = (process.env.SITE_URL || process.env.CF_PAGES_URL || SOURCE_URL).replace(/\/?$/, '/');
+
 /** Files copied to the output unchanged. */
 const STATIC_FILES = ['style.css', 'assets'];
 
@@ -37,10 +46,11 @@ const EXCLUDE = new Set(['Home Page.png']);
 const projectPath = (slug) => `work/${encodeURIComponent(slug)}`;
 
 /**
- * Swaps the local-preview links in the header for the deployed URLs: the Work link goes to
- * /work/ (which opens at the grid) and the logo to the site root.
+ * Swaps the local-preview links for the deployed URLs: the Work link goes to /work/ (which opens
+ * at the grid), the logo to the site root, and absolute links to the site being built.
  */
 const cleanLinks = (html) => html
+  .replaceAll(SOURCE_URL, SITE_URL)
   .replaceAll('href="index.html#work"', 'href="work/"')
   .replaceAll('href="index.html"', 'href="./"');
 
