@@ -173,6 +173,15 @@ h6 {
   gap: 30px;
 }
 
+/* Nav links fade to gray on hover. */
+.nav-links a {
+  transition: color 0.2s;
+}
+
+.nav-links a:hover {
+  color: #8C8C8C;
+}
+
 /* Current page in the nav */
 .nav a[aria-current="page"] {
   text-decoration: underline;
@@ -279,7 +288,7 @@ video.is-loading {
 
 /* Work page */
 .work {
-  padding-top: 110px;
+  padding-top: 55px;
   padding-bottom: 140px;
 }
 
@@ -318,6 +327,12 @@ video.is-loading {
 
 .work-title {
   margin-top: 14px;
+  transition: color 0.2s;
+}
+
+/* Hovering a project turns its title brown, matching the subhead below it. */
+.work-card:hover .work-title {
+  color: var(--brown);
 }
 
 .work-subtitle {
@@ -349,11 +364,11 @@ video.is-loading {
   letter-spacing: 0.01em;
 }
 
-/* Content blocks stack with a gap 3x the column gap on desktop (mobile resets it below). */
+/* Content blocks stack 60px apart on desktop (mobile resets it below). */
 .project-blocks {
   display: flex;
   flex-direction: column;
-  gap: calc(3 * var(--col-gap));
+  gap: 60px;
 }
 
 .block {
