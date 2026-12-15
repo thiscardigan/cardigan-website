@@ -1,7 +1,7 @@
 /**
  * transition.js — header scroll transition, mobile menu, and the spinning "jump to work" button.
  *
- * On the work page (index.html) the header starts as the full-screen hero: big white logo on dark
+ * On the work page (index.html, also served at /work/) the header starts as the full-screen hero: big white logo on dark
  * brown. Scrolling through the hero shrinks the logo into the top-left corner, fades colors to the
  * light theme, rolls the button off-screen, and fades in the nav.
  * On pages without a #hero (project, about, contact) the header is shown directly in that final,
@@ -115,7 +115,7 @@ function scrollToWork(smooth) {
 
 if (hero) {
   // The spinning button and the Work nav link both glide to the work grid.
-  document.querySelectorAll('#button, .nav-links a[href$="#work"]').forEach((a) =>
+  document.querySelectorAll('#button, .nav-links a[href$="#work"], .nav-links a[href="work/"]').forEach((a) =>
     a.addEventListener('click', (e) => {
       e.preventDefault();
       scrollToWork(true);
@@ -123,9 +123,11 @@ if (hero) {
   ['wheel', 'touchstart'].forEach((type) =>
     window.addEventListener(type, () => cancelAnimationFrame(jumpFrame), { passive: true }));
 
-  // Arriving via index.html#work (Work link on another page): start right where the work begins.
-  // Repeated on load because the browser's own anchor jump can land after this script runs.
-  if (location.hash === '#work') {
+  // Arriving at /work/ (deployed) or index.html#work (local preview), e.g. from the Work link on
+  // another page: start right where the work begins, at the intro heading.
+  // Repeated on load because the browser's own anchor jump or scroll restore can land after this.
+  if (location.hash === '#work' || /\/work\/?$/.test(location.pathname)) {
+    history.scrollRestoration = 'manual';
     scrollToWork(false);
     window.addEventListener('load', () => scrollToWork(false));
   }

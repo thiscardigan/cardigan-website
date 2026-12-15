@@ -5,7 +5,7 @@ Static portfolio site for design studio Cardigan. Plain HTML + CSS + vanilla JS,
 ## Structure
 
 - `web/` — the site. `index.html` (work page), `project.html` (`?slug=`), `about.html` and `contact.html` (hand-written, not in the CMS), `style.css`, `assets/js/`.
-- `web/build.mjs` — pre-renders work + project pages from Sanity into `web/dist/`.
+- `web/build.mjs` — pre-renders work + project pages from Sanity into `web/dist/`. Deployed URLs: `/` (work page from the hero), `/work/` (same page, opens at the grid; nav Work link), `/work/<slug>` (project).
 - `cardigan-cms/` — Sanity Studio and schemas (`schemaTypes/`).
 
 ## Commands

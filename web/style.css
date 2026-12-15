@@ -346,6 +346,11 @@ video.is-loading {
   padding-bottom: 140px;
 }
 
+/* Project pages start higher than about/contact: half the .page top padding. */
+.project-page {
+  padding-top: 160px;
+}
+
 .project-head {
   margin-bottom: 64px;
 }
@@ -384,15 +389,12 @@ video.is-loading {
   grid-column: span var(--span);
 }
 
-/* Text side of a duo: brown underlined heading, then body text. */
+/* Text side of a duo: medium brown heading, then body text. */
 .duo-heading {
-  margin-bottom: 72px;
+  margin-bottom: 8px;
   color: var(--brown);
   font-size: 24px;
   font-weight: 500;
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 6px;
 }
 
 .duo-body {
@@ -407,10 +409,11 @@ video.is-loading {
 .highlight,
 .duo-body a {
   color: var(--brown);
+  text-decoration: none;
 }
 
 .block-text {
-  margin: 100px 0;
+  margin: 20px 0;
 }
 
 .block-text-body {
@@ -425,6 +428,7 @@ video.is-loading {
 
 .block-text-body a {
   color: var(--brown);
+  text-decoration: none;
 }
 
 /* About page: section headings share one large size; sections are spaced well apart. */
@@ -723,6 +727,10 @@ video.is-loading {
     padding-bottom: 80px;
   }
 
+  .project-page {
+    padding-top: 75px;
+  }
+
   .project-head {
     row-gap: 16px;
     margin-bottom: 40px;
@@ -736,17 +744,12 @@ video.is-loading {
     font-size: 22px;
   }
 
-  .block-text {
-    margin: 48px 0;
-  }
-
   .block-text-body,
   .duo-body {
     font-size: 17px;
   }
 
   .duo-heading {
-    margin-bottom: 32px;
     font-size: 20px;
   }
 
@@ -893,16 +896,24 @@ video.is-loading {
   }
 }
 
-/* Desktop body text style: work listing title and subhead, project descriptions, about text.
+/* Desktop body text style: work listing title and subhead, project text and duo text, about text.
    Phones keep each element's own smaller size. */
 @media (min-width: 601px) {
   .work-title,
   .work-subtitle,
   .block-text-body,
+  .duo-body,
   .about-text {
     font-family: 'Saans', sans-serif;
     font-size: var(--body);
     font-weight: 400;
+    line-height: 1.45;
+    letter-spacing: 0.05em;
+  }
+
+  /* Duo text heading: body text size and spacing, in medium brown. */
+  .duo-heading {
+    font-size: var(--body);
     line-height: 1.45;
     letter-spacing: 0.05em;
   }

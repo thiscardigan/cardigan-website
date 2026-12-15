@@ -76,7 +76,7 @@ export const ALL_PROJECTS_QUERY = `*[_type == "project" && defined(slug.current)
 /** Optional caption under a full-width block. */
 const caption = (text) => (text ? `<p class="caption">${escapeHtml(text)}</p>` : '');
 
-/** Text side of a duo: optional brown underlined heading, then the text. */
+/** Text side of a duo: optional brown heading, then the text. */
 const renderDuoText = (side) =>
   `${side.heading ? `<h2 class="duo-heading">${escapeHtml(side.heading)}</h2>` : ''}
    <div class="duo-body">${renderPortableText(side.text)}</div>`;
