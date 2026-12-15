@@ -32,6 +32,8 @@
   --col-gap: 18px;
   --ink: #3A1A05;
   --brown: #A05F3D;
+  /* Desktop body copy size (see the body text style below). */
+  --body: 22px;
 }
 
 /* Brown behind the page (matches the hero and footer). Overscroll bounce is turned off so it never
@@ -39,6 +41,8 @@
 html {
   background: #3A1A05;
   overscroll-behavior-y: none;
+  /* The work page stop (transition.js) resizes the hero and sets the scroll position itself. */
+  overflow-anchor: none;
 }
 
 body {
@@ -555,6 +559,10 @@ video.is-loading {
   font-size: 20px;
 }
 
+.footer-contacts a {
+  letter-spacing: 0.05em;
+}
+
 .footer-social {
   display: flex;
   flex-direction: column;
@@ -566,6 +574,7 @@ video.is-loading {
 .footer-social a {
   display: flex;
   justify-content: space-between;
+  letter-spacing: 0.05em;
   transition: color 0.2s;
 }
 
@@ -866,5 +875,31 @@ video.is-loading {
   .button img,
   .logo img {
     width: 100%;
+  }
+}
+
+/* Desktop body text style: work listing title and subhead, project descriptions, about text.
+   Phones keep each element's own smaller size. */
+@media (min-width: 601px) {
+  .work-title,
+  .work-subtitle,
+  .block-text-body,
+  .about-text {
+    font-family: 'Saans', sans-serif;
+    font-size: var(--body);
+    font-weight: 400;
+    line-height: 1.45;
+    letter-spacing: 0.05em;
+  }
+}
+
+/* Desktop project subtitle style. Weight 400: Saans only ships 300/400/500 here, and 380 would fall back to Light. */
+@media (min-width: 601px) {
+  .project-subtitle {
+    margin: 0;
+    font-size: 32px;
+    font-weight: 400;
+    line-height: 1.28;
+    letter-spacing: 0.05em;
   }
 }
