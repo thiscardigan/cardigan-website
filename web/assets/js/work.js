@@ -7,7 +7,7 @@ import { query } from './sanity.js';
 import { initVideos } from './media.js';
 import { WORK_QUERY, renderWorkGrid } from './views.js';
 
-/** Project links in local preview; the build uses work/<slug>/ instead. */
+/** Project links in local preview; the build uses work/<slug> instead. */
 const previewHref = (slug) => `project.html?slug=${encodeURIComponent(slug)}`;
 
 async function init() {
