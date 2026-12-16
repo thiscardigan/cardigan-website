@@ -118,6 +118,8 @@ h6 {
   height: 102px;
   background: #FFFFFF;
   opacity: 0;
+  /* Catches taps on the bar so they don't reach the page underneath. */
+  pointer-events: auto;
 }
 
 /* Spinning button */
@@ -814,10 +816,12 @@ video.is-loading {
     transition: opacity 0.3s ease, transform 0.3s ease, visibility 0.3s;
   }
 
+  /* The open menu panel catches taps, so a near-miss never opens the project card underneath. */
   .nav.open .nav-links {
     opacity: 1;
     visibility: visible;
     transform: none;
+    pointer-events: auto;
   }
 
   .tagline {
