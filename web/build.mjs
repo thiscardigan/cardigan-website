@@ -47,12 +47,14 @@ const projectPath = (slug) => `work/${encodeURIComponent(slug)}`;
 
 /**
  * Swaps the local-preview links for the deployed URLs: the Work link goes to /work/ (which opens
- * at the grid), the logo to the site root, and absolute links to the site being built.
+ * at the grid), the logo to the site root, About to /about (no .html), and absolute links to the
+ * site being built.
  */
 const cleanLinks = (html) => html
   .replaceAll(SOURCE_URL, SITE_URL)
   .replaceAll('href="index.html#work"', 'href="work/"')
-  .replaceAll('href="index.html"', 'href="./"');
+  .replaceAll('href="index.html"', 'href="./"')
+  .replaceAll('href="about.html"', 'href="about"');
 
 /** Adds a <base> so the page's relative links and assets resolve from the site root. */
 const withBase = (html, href) => html.replace('<head>', `<head>\n  <base href="${href}">`);

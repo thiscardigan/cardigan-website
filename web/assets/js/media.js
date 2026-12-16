@@ -43,17 +43,13 @@ export function renderImage(data, sizes = '100vw') {
 /**
  * Renders a responsiveVideo as <video>. The file URLs go in data attributes; initVideos picks
  * the mobile or desktop one in the browser (this function also runs at build time, in Node).
+ * Every video autoplays, muted and looping: phones only allow autoplay for muted, inline video.
  * Shows a placeholder box until the video's size is known.
  */
 export function renderVideo(data) {
   if (!data?.src) return '';
-  const attrs = [
-    data.autoplay !== false ? 'autoplay' : 'controls',
-    data.loop !== false ? 'loop' : '',
-    data.muted !== false ? 'muted' : '',
-  ].join(' ');
   const mobile = data.mobileSrc ? ` data-mobile-src="${data.mobileSrc}"` : '';
-  return `<video class="media is-loading" data-src="${data.src}"${mobile} ${attrs} playsinline preload="metadata"></video>`;
+  return `<video class="media is-loading" data-src="${data.src}"${mobile} autoplay loop muted playsinline preload="auto"></video>`;
 }
 
 /** Renders a media object (image or video, depending on `kind`). */
@@ -85,19 +81,32 @@ export function renderPortableText(blocks = []) {
     .join('');
 }
 
+/** Plays a video, ignoring the error a browser throws when it refuses autoplay. */
+const play = (video) => video.play().catch(() => {});
+
 /**
  * Starts rendered videos in the browser: sets the source (mobile file on small screens, if set),
- * forces `muted` (needed for autoplay in some browsers), and removes the loading placeholder
+ * mutes them (phones only autoplay muted video), plays them, and removes the loading placeholder
  * once the video's dimensions are known.
+ * If the browser still blocks autoplay (e.g. iPhone Low Power Mode), the first tap or scroll
+ * starts any paused videos.
  */
 export function initVideos(root) {
   const isMobile = window.matchMedia(MOBILE_QUERY).matches;
-  root.querySelectorAll('video[data-src]').forEach((video) => {
+  const videos = [...root.querySelectorAll('video[data-src]')];
+  videos.forEach((video) => {
+    video.muted = true;
+    video.defaultMuted = true;
+    video.playsInline = true;
     video.src = (isMobile && video.dataset.mobileSrc) || video.dataset.src;
-    if (video.hasAttribute('muted')) video.muted = true;
     const ready = () => video.classList.remove('is-loading');
     if (video.readyState >= 1) ready();
     else video.addEventListener('loadedmetadata', ready, { once: true });
-    if (video.autoplay) video.play().catch(() => {});
+    video.addEventListener('canplay', () => play(video), { once: true });
+    play(video);
   });
+
+  const retry = () => videos.forEach((video) => { if (video.paused) play(video); });
+  ['touchstart', 'click', 'scroll'].forEach((type) =>
+    window.addEventListener(type, retry, { once: true, passive: true }));
 }
